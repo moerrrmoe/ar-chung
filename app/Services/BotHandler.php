@@ -163,7 +163,7 @@ PROMPT;
                 content: $persona . json_encode($chat_history, JSON_PRETTY_PRINT),
                 role: RoleType::USER
             )],
-            model: "google/gemini-3.5-flash-lite",
+            model: "openai/gpt-6-luna",
             response_format: new ResponseFormatData(
                 type: "json_schema",
                 json_schema: [
