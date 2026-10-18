@@ -164,7 +164,6 @@ PROMPT;
                 role: RoleType::USER
             )],
             model: "deepseek/deepseek-v4.1-flash",
-            max_tokens: 400,
             response_format: new ResponseFormatData(
                 type: "json_schema",
                 json_schema: [
