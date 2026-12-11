@@ -12,7 +12,7 @@ use TexHub\Telegram\Keyboard\Button;
 use MoeMizrak\LaravelOpenrouter\Facades\LaravelOpenRouter;
 use MoeMizrak\LaravelOpenrouter\Types\RoleType;
 use MoeMizrak\LaravelOpenrouter\DTO\ResponseFormatData;
-
+use Override;
 
 class BotHandler extends UpdateHandler
 {
@@ -188,7 +188,14 @@ PROMPT;
 
     public function is_spam(string $text)
     {
-        if (str_contains($text, 'http') || str_contains($text, 'https') || str_contains($text, '@') || str_contains($text, 't.me') || str_contains($text, '.com')) {
+        if (str_contains($text, 'http') || str_contains($text, 'https') || str_contains($text, '@') || str_contains($text, 't.me') || str_contains($text, '.com') || $this->is_forwarded()) {
+            $user_id = $this->update->from()["id"];
+            $user = $this->bot->getChatMember($this->chatId(), $user_id);
+            $status = $user->toArray()["status"];
+            $is_admin = ($status == "administrator") || ($status == "admin");
+            if ($is_admin) {
+                return false;
+            }
             return true;
         }
         return false;
@@ -217,5 +224,62 @@ PROMPT;
             $chat_history = array_slice($chat_history, -4);
         }
         Cache::put('chat_history_' . $this->chatId(), $chat_history, 15 * 60);
+    }
+
+    protected function onMessage(): void
+    {
+        $message = $this->update->message();
+        if ($message === null) {
+            return;
+        }
+
+        $chatType = $message['chat']['type'] ?? null;
+        if (! in_array($chatType, ['group', 'supergroup'], true)) {
+            return;
+        }
+
+        $serviceKeys = [
+            'new_chat_members',
+            'left_chat_member',
+            'new_chat_title',
+            'new_chat_photo',
+            'delete_chat_photo',
+            'group_chat_created',
+            'supergroup_chat_created',
+            'pinned_message',
+            'message_auto_delete_timer_changed',
+        ];
+
+        $isServiceLog = false;
+        foreach ($serviceKeys as $key) {
+            if (isset($message[$key])) {
+                $isServiceLog = true;
+                break;
+            }
+        }
+
+        if (! $isServiceLog || $this->update->messageId() === null) {
+            return;
+        }
+
+        if (! $this->am_i_admin($this->chatId())) {
+            return;
+        }
+
+        $this->bot->deleteMessage($this->chatId(), $this->update->messageId());
+    }
+
+    public function is_forwarded(): bool
+    {
+        $message = $this->update->message();
+        if ($message === null) {
+            return false;
+        }
+
+        return isset($message['forward_origin'])
+            || isset($message['forward_date'])
+            || isset($message['forward_from'])
+            || isset($message['forward_from_chat'])
+            || isset($message['forward_sender_name']);
     }
 }
