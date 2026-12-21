@@ -133,7 +133,7 @@ PROMPT;
                     ],
                 ]);
             } else if ($ai_res['message_type'] === 'gamble') {
-                $this->bot->sendMessage($this->chatId(), "555mix ibet789 ကစားချင်ရင် Khoon ဆီမှာရတယ်နော် @Khoonmyatchel321", [
+                $this->bot->sendMessage($this->chatId(), "555mix ibet789 ကစားချင်ရင် Khoon ဆီမှာရတယ်နော် @KhoonMyatChel123", [
                     'reply_parameters' => [
                         'message_id' => $this->update->messageId(),
                     ],
