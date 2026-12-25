@@ -240,6 +240,7 @@ PROMPT;
 
         $serviceKeys = [
             'new_chat_members',
+            'new_chat_member',
             'left_chat_member',
             'new_chat_title',
             'new_chat_photo',
@@ -254,6 +255,12 @@ PROMPT;
         foreach ($serviceKeys as $key) {
             if (isset($message[$key])) {
                 $isServiceLog = true;
+                if ($key == 'new_chat_members' || $key == 'new_chat_member') {
+                    $user = isset($message[$key]['user']) ? $message[$key]['user'] : $message[$key][0];
+                    $first_name = $user["first_name"];
+                    $msg = "Hello, $first_name welcome to our group";
+                    $this->bot->sendMessage($this->chatId(), $msg);
+                }
                 break;
             }
         }
